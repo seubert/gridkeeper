@@ -12,7 +12,7 @@ pub mod clue;
 pub mod grid;
 
 pub use clue::{Clue, ClueNumber, Direction};
-pub use grid::{Cell, Grid};
+pub use grid::{Cell, FillCell, Grid, NumberedCell};
 
 /// A fully parsed crossword puzzle: grid, clues, and any metadata embedded
 /// in the source file (as opposed to metadata the user adds locally).
@@ -29,4 +29,9 @@ pub struct Puzzle {
     pub notes: Option<String>,
     pub grid: Grid,
     pub clues: Vec<Clue>,
+    /// Whether the puzzle solution is scrambled/locked (a `.puz` "contest"
+    /// puzzle). If true, `Cell::solution` fields hold the *scrambled*
+    /// bytes, not real letters — unscrambling is not yet implemented, so
+    /// these puzzles can be loaded but not solution-checked.
+    pub scrambled: bool,
 }

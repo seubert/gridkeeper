@@ -5,21 +5,37 @@ use crossterm::event::{Event as CEvent, KeyCode, KeyEvent, KeyEventKind, KeyModi
 use ratatui::DefaultTerminal;
 
 use crate::event;
+use crate::puzzle::Puzzle;
 use crate::ui;
 
 /// Top-level application state.
 ///
-/// Currently just enough to run a loop and quit cleanly. This will grow to
-/// hold the active puzzle, library/storage handles, and solving state
-/// (cursor position, current direction, etc.) as those pieces land.
+/// Holds the active puzzle (if any were loaded/loadable at startup) plus
+/// view state for it. Library/storage handles and solving state (cursor
+/// position, current direction, actually editing entries) will grow this
+/// further.
 pub struct App {
     /// Set to `false` to exit the main loop on the next iteration.
     pub running: bool,
+    pub puzzle: Option<Puzzle>,
+    /// Set if a puzzle file was given but failed to load, so the UI can
+    /// show why instead of silently falling back to the empty state.
+    pub load_error: Option<String>,
+    /// Whether the grid displays the solution or the solver's entries.
+    /// Defaults to showing the solution since there's no entry editing yet
+    /// — this is the only way to confirm a puzzle parsed correctly. Flip
+    /// the default once solving input exists.
+    pub show_solution: bool,
 }
 
 impl App {
-    pub fn new() -> Self {
-        Self { running: true }
+    pub fn new(puzzle: Option<Puzzle>, load_error: Option<String>) -> Self {
+        Self {
+            running: true,
+            puzzle,
+            load_error,
+            show_solution: true,
+        }
     }
 
     /// Run the application until the user quits.
@@ -47,6 +63,7 @@ impl App {
             KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.running = false;
             }
+            KeyCode::Tab => self.show_solution = !self.show_solution,
             _ => {}
         }
     }
@@ -54,6 +71,6 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self::new()
+        Self::new(None, None)
     }
 }
